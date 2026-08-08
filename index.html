@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AI Email Writer</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f5f6fa;
+      color: #171923;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(1100px, 94%);
+      margin: 0 auto;
+      padding: 40px 0;
+    }
+
+    /* Header */
+
+    .header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .logo span {
+      color: #635bff;
+    }
+
+    .header h1 {
+      font-size: 48px;
+      letter-spacing: -2px;
+      margin-bottom: 12px;
+    }
+
+    .header h1 span {
+      color: #635bff;
+    }
+
+    .header p {
+      color: #6b7280;
+      font-size: 16px;
+      max-width: 650px;
+      margin: auto;
+      line-height: 1.6;
+    }
+
+    /* Layout */
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #e4e6ed;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 15px 45px rgba(30, 35, 60, 0.08);
+    }
+
+    .card h2 {
+      font-size: 21px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #737987;
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+
+    /* Form */
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .required {
+      color: #635bff;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #dfe2e9;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      background: white;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: #635bff;
+      box-shadow: 0 0 0 4px rgba(99, 91, 255, 0.1);
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .word-count {
+      text-align: right;
+      font-size: 11px;
+      color: #737987;
+      margin-top: 5px;
+    }
+
+    .word-count.error {
+      color: #d43f4b;
+      font-weight: bold;
+    }
+
+    /* Button */
+
+    .generate-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      background: linear-gradient(135deg, #635bff, #806cff);
+      color: white;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 5px;
+      box-shadow: 0 12px 25px rgba(99, 91, 255, 0.25);
+    }
+
+    .generate-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .generate-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .status {
+      text-align: center;
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #737987;
+    }
+
+    .status.success {
+      color: #16845b;
+    }
+
+    .status.error {
+      color: #d43f4b;
+    }
+
+    /* Result */
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .copy-btn {
+      border: 1px solid #dfe2e9;
+      background: white;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .subject-box {
+      background: #fafbfe;
+      border: 1px solid #e1e4eb;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .subject-label {
+      color: #737987;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+    }
+
+    .subject {
+      font-weight: 700;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .email-body {
+      min-height: 340px;
+      background: #fafbfe;
+      border: 1px solid #e1e4eb;
+      border-radius: 12px;
+      padding: 18px;
+      white-space: pre-wrap;
+      line-height: 1.7;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+      overflow-y: auto;
+    }
+
+    .placeholder {
+      color: #969ca9;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .actions button {
+      flex: 1;
+      border: 1px solid #dfe2e9;
+      background: white;
+      border-radius: 10px;
+      padding: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Mobile */
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 38px;
+      }
+
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+
+  <div class="header">
+
+    <div class="logo">
+      ✦ AI Email Writer
+    </div>
+
+    <h1>
+      Write better emails with <span>AI.</span>
+    </h1>
+
+    <p>
+      Enter your recipient, purpose, key points, tone and length.
+      AI will create a polished email for you.
+    </p>
+
+  </div>
+
+
+  <div class="grid">
+
+    <!-- INPUT -->
+
+    <div class="card">
+
+      <h2>Email Details</h2>
+
+      <div class="subtitle">
+        Tell the AI what you want your email to say.
+      </div>
+
+
+      <div class="field">
+
+        <label>
+          Recipient <span class="required">*</span>
+        </label>
+
+        <input
+          type="text"
+          id="recipient"
+          placeholder="e.g. Professor Smith"
+          required
+        >
+
+      </div>
+
+
+      <div class="field">
+
+        <label>
+          Purpose <span class="required">*</span>
+        </label>
+
+        <input
+          type="text"
+          id="purpose"
+          placeholder="e.g. Request leave for tomorrow"
+          required
+        >
+
+      </div>
+
+
+      <div class="field">
+
+        <label>
+          Key Points <span class="required">*</span>
+        </label>
+
+        <textarea
+          id="keyPoints"
+          placeholder="Write the important points you want included..."
+          required
+        ></textarea>
+
+        <div
+          class="word-count"
+          id="wordCount"
+        >
+          0 / 50 words
+        </div>
+
+      </div>
+
+
+      <div class="row">
+
+        <div class="field">
+
+          <label>
+            Tone <span class="required">*</span>
+          </label>
+
+          <select id="tone">
+
+            <option value="professional">
+              Professional
+            </option>
+
+            <option value="casual">
+              Casual
+            </option>
+
+            <option value="formal">
+              Formal
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="field">
+
+          <label>
+            Length <span class="required">*</span>
+          </label>
+
+          <select id="length">
+
+            <option value="short">
+              Short
+            </option>
+
+            <option value="medium" selected>
+              Medium
+            </option>
+
+            <option value="detailed">
+              Detailed
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+
+      <button
+        class="generate-btn"
+        id="generateBtn"
+      >
+        Generate Email
+      </button>
+
+
+      <div
+        class="status"
+        id="status"
+      ></div>
+
+    </div>
+
+
+    <!-- OUTPUT -->
+
+    <div class="card">
+
+      <div class="result-header">
+
+        <div>
+
+          <h2>Generated Email</h2>
+
+          <div class="subtitle">
+            Your AI-generated email will appear here.
+          </div>
+
+        </div>
+
+        <button
+          class="copy-btn"
+          id="copyBtn"
+        >
+          Copy
+        </button>
+
+      </div>
+
+
+      <div class="subject-box">
+
+        <div class="subject-label">
+          Subject
+        </div>
+
+        <div
+          class="subject placeholder"
+          id="subject"
+        >
+          Your subject will appear here
+        </div>
+
+      </div>
+
+
+      <div
+        class="email-body placeholder"
+        id="emailBody"
+      >
+        Your generated email will appear here...
+      </div>
+
+
+      <div class="actions">
+
+        <button id="clearBtn">
+          Clear
+        </button>
+
+        <button id="copyFullBtn">
+          Copy Full Email
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   n8n WEBHOOK URL
+   =========================================================
+
+   PASTE YOUR N8N PRODUCTION WEBHOOK URL HERE.
+
+   Example:
+
+   const N8N_WEBHOOK_URL =
+     "https://your-n8n-domain/webhook/ai-email-writer";
+
+   IMPORTANT:
+   Use the PRODUCTION URL, not the Test URL.
+========================================================= */
+
+const N8N_WEBHOOK_URL =
+  "https://aniket123.app.n8n.cloud/webhook-test/mailmind";
+
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
+const recipientInput =
+  document.getElementById("recipient");
+
+const purposeInput =
+  document.getElementById("purpose");
+
+const keyPointsInput =
+  document.getElementById("keyPoints");
+
+const toneInput =
+  document.getElementById("tone");
+
+const lengthInput =
+  document.getElementById("length");
+
+const generateBtn =
+  document.getElementById("generateBtn");
+
+const status =
+  document.getElementById("status");
+
+const subject =
+  document.getElementById("subject");
+
+const emailBody =
+  document.getElementById("emailBody");
+
+const wordCount =
+  document.getElementById("wordCount");
+
+const copyBtn =
+  document.getElementById("copyBtn");
+
+const copyFullBtn =
+  document.getElementById("copyFullBtn");
+
+const clearBtn =
+  document.getElementById("clearBtn");
+
+
+/* =========================================================
+   WORD COUNTER
+========================================================= */
+
+keyPointsInput.addEventListener(
+  "input",
+  function () {
+
+    const text =
+      keyPointsInput.value.trim();
+
+    const words =
+      text
+        ? text.split(/\s+/).length
+        : 0;
+
+    wordCount.textContent =
+      `${words} / 50 words`;
+
+    if (words > 50) {
+
+      wordCount.classList.add("error");
+
+    } else {
+
+      wordCount.classList.remove("error");
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   CLEAN NEWLINES
+========================================================= */
+
+function cleanText(text) {
+
+  if (typeof text !== "string") {
+    return "";
+  }
+
+  /*
+    Convert literal \\n or \n into
+    actual line breaks.
+  */
+
+  return text
+    .replace(/\\\\n/g, "\n")
+    .replace(/\\n/g, "\n")
+    .replace(/\r\n/g, "\n");
+
+}
+
+
+/* =========================================================
+   HANDLE N8N RESPONSE
+========================================================= */
+
+function processN8NResponse(data) {
+
+  /*
+    Sometimes n8n returns an array.
+  */
+
+  if (Array.isArray(data)) {
+
+    data = data[0] || {};
+
+  }
+
+
+  /*
+    If output is nested.
+  */
+
+  if (
+    data.output &&
+    typeof data.output === "object"
+  ) {
+
+    data = data.output;
+
+  }
+
+
+  /*
+    If output is a JSON string.
+  */
+
+  else if (
+    typeof data.output === "string"
+  ) {
+
+    try {
+
+      data = JSON.parse(data.output);
+
+    } catch (error) {
+
+      console.log(
+        "Output was not JSON"
+      );
+
+    }
+
+  }
+
+
+  /*
+    If email is nested.
+  */
+
+  if (
+    data.email &&
+    typeof data.email === "object"
+  ) {
+
+    data = data.email;
+
+  }
+
+
+  const returnedSubject =
+    data.subject || "";
+
+  const returnedBody =
+    cleanText(
+      data.body ||
+      data.text ||
+      data.content ||
+      ""
+    );
+
+
+  subject.textContent =
+    returnedSubject ||
+    "No subject returned";
+
+  emailBody.textContent =
+    returnedBody ||
+    "No email body returned";
+
+
+  subject.classList.toggle(
+    "placeholder",
+    !returnedSubject
+  );
+
+  emailBody.classList.toggle(
+    "placeholder",
+    !returnedBody
+  );
+
+}
+
+
+/* =========================================================
+   GENERATE EMAIL
+========================================================= */
+
+generateBtn.addEventListener(
+  "click",
+  async function () {
+
+    const recipient =
+      recipientInput.value.trim();
+
+    const purpose =
+      purposeInput.value.trim();
+
+    const keyPoints =
+      keyPointsInput.value.trim();
+
+    const tone =
+      toneInput.value;
+
+    const length =
+      lengthInput.value;
+
+
+    /* Validation */
+
+    if (!recipient) {
+
+      showError(
+        "Please enter the recipient."
+      );
+
+      return;
+
+    }
+
+
+    if (!purpose) {
+
+      showError(
+        "Please enter the purpose."
+      );
+
+      return;
+
+    }
+
+
+    if (!keyPoints) {
+
+      showError(
+        "Please enter the key points."
+      );
+
+      return;
+
+    }
+
+
+    const numberOfWords =
+      keyPoints
+        .split(/\s+/)
+        .length;
+
+
+    if (numberOfWords > 50) {
+
+      showError(
+        "Key points must be 50 words or fewer."
+      );
+
+      return;
+
+    }
+
+
+    if (
+      !N8N_WEBHOOK_URL ||
+      N8N_WEBHOOK_URL.includes(
+        "PASTE_YOUR"
+      )
+    ) {
+
+      showError(
+        "Add your n8n Webhook URL inside the JavaScript code."
+      );
+
+      return;
+
+    }
+
+
+    /* Loading */
+
+    generateBtn.disabled = true;
+
+    generateBtn.textContent =
+      "Generating...";
+
+    status.className =
+      "status";
+
+    status.textContent =
+      "AI is writing your email...";
+
+
+    try {
+
+      /*
+        Data sent to n8n.
+      */
+
+      const requestData = {
+
+        recipient: recipient,
+
+        purpose: purpose,
+
+        keyPoints: keyPoints,
+
+        tone: tone,
+
+        length: length
+
+      };
+
+
+      /*
+        Send request to n8n.
+      */
+
+      const response =
+        await fetch(
+          N8N_WEBHOOK_URL,
+          {
+
+            method: "POST",
+
+            headers: {
+
+              "Content-Type":
+                "application/json"
+
+            },
+
+            body:
+              JSON.stringify(
+                requestData
+              )
+
+          }
+        );
+
+
+      /*
+        Get response.
+      */
+
+      const responseText =
+        await response.text();
+
+
+      let data;
+
+
+      try {
+
+        data =
+          JSON.parse(
+            responseText
+          );
+
+      } catch (error) {
+
+        throw new Error(
+          "n8n did not return valid JSON."
+        );
+
+      }
+
+
+      if (!response.ok) {
+
+        throw new Error(
+          `n8n returned HTTP ${response.status}`
+        );
+
+      }
+
+
+      /*
+        Display structured output.
+      */
+
+      processN8NResponse(data);
+
+
+      status.className =
+        "status success";
+
+      status.textContent =
+        "Email generated successfully.";
+
+    }
+
+
+    catch (error) {
+
+      console.error(
+        "n8n error:",
+        error
+      );
+
+
+      status.className =
+        "status error";
+
+      status.textContent =
+        "Could not connect to n8n. Check your webhook URL and CORS settings.";
+
+    }
+
+
+    finally {
+
+      generateBtn.disabled =
+        false;
+
+      generateBtn.textContent =
+        "Generate Email";
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   COPY EMAIL
+========================================================= */
+
+function getFullEmail() {
+
+  const subjectText =
+    subject.textContent;
+
+  const bodyText =
+    emailBody.textContent;
+
+
+  return (
+    "Subject: " +
+    subjectText +
+    "\n\n" +
+    bodyText
+  );
+
+}
+
+
+copyBtn.addEventListener(
+  "click",
+  async function () {
+
+    await copyEmail();
+
+  }
+);
+
+
+copyFullBtn.addEventListener(
+  "click",
+  async function () {
+
+    await copyEmail();
+
+  }
+);
+
+
+async function copyEmail() {
+
+  try {
+
+    await navigator.clipboard.writeText(
+      getFullEmail()
+    );
+
+
+    status.className =
+      "status success";
+
+    status.textContent =
+      "Email copied.";
+
+  }
+
+  catch (error) {
+
+    status.className =
+      "status error";
+
+    status.textContent =
+      "Unable to copy email.";
+
+  }
+
+}
+
+
+/* =========================================================
+   CLEAR
+========================================================= */
+
+clearBtn.addEventListener(
+  "click",
+  function () {
+
+    recipientInput.value = "";
+
+    purposeInput.value = "";
+
+    keyPointsInput.value = "";
+
+    toneInput.value =
+      "professional";
+
+    lengthInput.value =
+      "medium";
+
+
+    subject.textContent =
+      "Your subject will appear here";
+
+    subject.classList.add(
+      "placeholder"
+    );
+
+
+    emailBody.textContent =
+      "Your generated email will appear here...";
+
+    emailBody.classList.add(
+      "placeholder"
+    );
+
+
+    wordCount.textContent =
+      "0 / 50 words";
+
+
+    status.textContent = "";
+
+    status.className =
+      "status";
+
+  }
+);
+
+
+/* =========================================================
+   STATUS ERROR
+========================================================= */
+
+function showError(message) {
+
+  status.className =
+    "status error";
+
+  status.textContent =
+    message;
+
+}
+
+</script>
+
+</body>
+</html>
